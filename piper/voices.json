@@ -1,0 +1,40 @@
+{
+  "voices": [
+    {
+      "id": "en_GB-alba-medium",
+      "label": "Alba",
+      "gender": "female",
+      "lang": "en-GB",
+      "model": "en_GB-alba-medium.onnx",
+      "config": "en_GB-alba-medium.onnx.json",
+      "gain": 2.8
+    },
+    {
+      "id": "en_GB-jenny_dioco-medium",
+      "label": "Jenny",
+      "gender": "female",
+      "lang": "en-GB",
+      "model": "en_GB-jenny_dioco-medium.onnx",
+      "config": "en_GB-jenny_dioco-medium.onnx.json",
+      "gain": 1.0
+    },
+    {
+      "id": "en_GB-alan-medium",
+      "label": "Alan",
+      "gender": "male",
+      "lang": "en-GB",
+      "model": "en_GB-alan-medium.onnx",
+      "config": "en_GB-alan-medium.onnx.json",
+      "gain": 1.1
+    },
+    {
+      "id": "en_GB-northern_english_male-medium",
+      "label": "Northern",
+      "gender": "male",
+      "lang": "en-GB",
+      "model": "en_GB-northern_english_male-medium.onnx",
+      "config": "en_GB-northern_english_male-medium.onnx.json",
+      "gain": 1.0
+    }
+  ]
+}

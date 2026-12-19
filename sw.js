@@ -1,11 +1,13 @@
 /* Quiz Arena service worker – offline support only; never alters the game. */
-const VERSION = 'v2';
+const VERSION = 'v3';
+const PIPER_CACHE = 'quiz-arena-piper-v1'; // offline voices; kept across versions
 const CORE_CACHE = 'quiz-arena-core-' + VERSION;
 const RUNTIME_CACHE = 'quiz-arena-runtime-' + VERSION;
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './js/piper.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -23,7 +25,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k.startsWith('quiz-arena-') && k !== CORE_CACHE && k !== RUNTIME_CACHE)
+        keys.filter((k) => k.startsWith('quiz-arena-') && k !== CORE_CACHE && k !== RUNTIME_CACHE && k !== PIPER_CACHE)
             .map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
@@ -38,6 +40,17 @@ self.addEventListener('fetch', (event) => {
   // Leave third-party API calls (TTS etc.) completely alone.
   if (url.origin !== location.origin &&
       !/(fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(url.hostname)) return;
+
+  // Offline voice files (large): cache-first, stored once in their own cache.
+  if (url.origin === location.origin && url.pathname.indexOf('/piper/') !== -1) {
+    event.respondWith(
+      caches.open(PIPER_CACHE).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
+        if (res && res.ok && res.status === 200) c.put(req, res.clone());
+        return res;
+      })))
+    );
+    return;
+  }
 
   // Page navigations: cache-first (instant/offline), refresh cache in background.
   if (req.mode === 'navigate') {

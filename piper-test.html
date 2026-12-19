@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piper voice test - The Detective</title>
+<script src="js/piper.js"></script>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:40em;margin:2em auto;padding:0 1em}textarea,select,button{font:inherit;margin:.3em 0;width:100%;padding:.4em}#log{white-space:pre-wrap;background:#eee;padding:.6em}</style></head>
+<body><main>
+<h1>Piper voice test</h1>
+<p id="st" role="status" aria-live="polite">Starting...</p>
+<label for="v">Voice</label><select id="v"></select>
+<label for="t">Text</label><textarea id="t" rows="3">Good evening, detective. The cash box is gone, and the lights are still out.</textarea>
+<button id="go">Speak</button>
+<button id="pre">Download all voices for offline use</button>
+<p id="log" aria-live="polite"></p>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+function log(m){$('log').textContent=m}
+function refresh(){var s=Piper.status();$('st').textContent='Piper status: '+s+(s==='failed'?' - '+Piper.error()+'. The game will use browser voices.':s==='ready'?' - '+Piper.voices().length+' voice(s) ready, working offline.':'');
+ $('v').innerHTML=Piper.voices().map(function(v,i){return '<option value="'+i+'">'+v.name+'</option>'}).join('')}
+Piper.engine.on(refresh);Piper.init();refresh();
+$('go').onclick=function(){Piper.say($('t').value,+$('v').value||0)};
+$('pre').onclick=function(){log('Starting...');Piper.preload(function(i,n,l){log('Saving '+i+' of '+n+': '+l)}).then(function(){log('All voices are saved. You can go offline now.')},function(e){log('Failed: '+e.message)})};
+</script></body></html>
